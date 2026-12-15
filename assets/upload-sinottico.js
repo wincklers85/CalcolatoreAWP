@@ -98,18 +98,11 @@
       const buffer=await file.arrayBuffer();
       const bytes=new Uint8Array(buffer);
       if(bytes[0]!==0x50||bytes[1]!==0x4b||bytes[2]!==3||bytes[3]!==4) throw new Error('Il file non è un XLSX valido.');
-      if(!window.XLSX || !XLSX.read || !XLSX.utils) throw new Error('Libreria Excel non disponibile: ricarica la pagina.');
-      const book=XLSX.read(buffer,{type:'array'});
-      let best=[];
-      for(const sheet of book.SheetNames) {
-        const rows=XLSX.utils.sheet_to_json(book.Sheets[sheet],{defval:null});
-        if(rows.length>best.length) best=rows;
-      }
-      const keys=best.length?Object.keys(best[0]):[];
-      if(!best.length||!keys.some(k=>k.toUpperCase().replace(/[^A-Z0-9]/g,'')==='CODEID'||/COD(ICE)?ID|SERIALE|MATRICOLA|AWP/i.test(k))) throw new Error('Il file non sembra un sinottico AWP: manca una colonna identificativa delle macchine.');
+      if(!window.AWPXlsxValidator) throw new Error('Verificatore Excel non disponibile: aggiorna la pagina.');
+      const summary=await window.AWPXlsxValidator.inspect(bytes);
       if(check!==checking)return;
       selected={file,bytes};validated=true;
-      el.validation.textContent='File verificato: '+file.name+' · '+best.length+' righe · '+Math.round(file.size/1024)+' KB';
+      el.validation.textContent='File verificato: '+file.name+' · '+summary.rows+' righe · '+Math.round(file.size/1024)+' KB';
     } catch(e) {
       if(check!==checking)return;
       el.validation.textContent='File non accettato.';status(e.message,'error');
