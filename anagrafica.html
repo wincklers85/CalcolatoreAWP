@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>AWP Manager — Anagrafica</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
 <style>
 :root{
   --bg:#f5f7fa; --fg:#1b1b1b; --muted:#5d6b7a; --card:#ffffff; --border:#dfe3ea;
@@ -74,31 +74,11 @@ td.ok{ color:var(--ok); font-weight:700 }
 
 footer{ padding:14px; text-align:center; color:var(--muted) }
 </style>
-</head>
+<link rel="stylesheet" href="assets/awp-v2.css?v=21"><script defer src="assets/awp-shell.js?v=21"></script></head>
 <body>
-  <div class="navbar">
-    <a class="brand" href="./dashboard.html"><img src="./logo-awp.svg" alt="AWP"><strong>AWP Manager</strong></a>
-    <nav class="navlinks">
-      <a href="./dashboard.html">Dashboard</a>
-      <a href="./letture.html">Letture</a>
-      <a href="./manutenzione.html">Manutenzione</a>
-      <a href="./anagrafica.html" aria-current="page">Anagrafica</a>
-    </nav>
-    <div class="right">
-      <label for="themeSel" style="font-size:13px;color:var(--muted)">Tema</label>
-      <select id="themeSel">
-        <option value="theme-light">☀️ Chiaro AWP</option>
-        <option value="theme-dark">🌙 Scuro AWP</option>
-        <option value="theme-blue">🌤️ Azzurro AWP</option>
-        <option value="theme-contrast">⚫ Alto Contrasto</option>
-      </select>
-      <button id="btnRefresh" class="primary">🔄 Aggiorna</button>
-    </div>
-  </div>
+  <div class="shell"><aside class="awp-sidebar"><a class="brand" href="dashboard.html"><img src="logo-awp.svg" alt=""><span>AWP Manager<small>Centro operativo</small></span></a><nav class="nav" aria-label="Navigazione principale"><a href="dashboard.html#dashboard"><i>▥</i>Dashboard</a><a href="dashboard.html#allarmi"><i>⚠</i>Allarmi</a><a href="dashboard.html#macchine"><i>▤</i>Macchine</a><a href="letture.html"><i>◷</i>Letture</a><a href="manutenzione.html"><i>⚒</i>Manutenzione</a><a href="anagrafica.html" aria-current="page"><i>▣</i>Anagrafica</a><a href="dashboard.html#carica"><i>↑</i>Carica sinottico</a><a href="dashboard.html#impostazioni"><i>⚙</i>Impostazioni</a></nav><div class="sidefoot">AWP Manager 2.1</div></aside><div class="main legacy-main"><header><div><strong>Anagrafica</strong><div class="muted">Anagrafiche macchine e locali</div></div><div class="toolbar"><select id="themeSel" aria-label="Tema"><option value="theme-light">Chiaro</option><option value="theme-dark">Scuro</option><option value="theme-blue">Azzurro</option><option value="theme-contrast">Alto contrasto</option></select><button id="btnRefresh">↻ Aggiorna</button><a class="button primary" href="dashboard.html#carica">↑ Carica sinottico</a></div></header><div id="errorBox"></div>
 
-  <div id="errorBox"></div>
-
-  <main>
+  <main><div class="page-head"><div><h1>Anagrafica</h1><p>Anagrafiche macchine e locali</p></div></div>
     <div class="card">
       <div class="tabs">
         <button class="tab" id="tabMac" aria-selected="true">Macchine</button>
@@ -208,18 +188,12 @@ footer{ padding:14px; text-align:center; color:var(--muted) }
     </div>
   </main>
 
-  <footer>© <span id="year"></span> AWP Manager — Anagrafica</footer>
+  <footer>© <span id="year"></span> AWP Manager — Anagrafica</footer></div></div>
 
   <div id="loader"><div class="spinner"></div></div>
 
   <!-- XLSX loader (locale → CDN) -->
-  <script>
-  (function(){
-    const urls=['./libs/xlsx.full.min.js','https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.20.2/xlsx.full.min.js','https://unpkg.com/xlsx@0.20.2/dist/xlsx.full.min.js'];
-    function loadOne(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.async=false;s.onload=()=>res();s.onerror=()=>rej();document.head.appendChild(s);});}
-    (async()=>{for(const u of urls){try{await loadOne(u); if(window.XLSX) break;}catch(_){}} if(!window.XLSX) alert('Impossibile caricare la libreria XLSX');})();
-  })();
-  </script>
+  <script src="assets/awp-xlsx-reader.js?v=21"></script><script src="assets/awp-xlsx-export.js?v=21"></script>
 
 <script>
 (function(){
@@ -282,12 +256,7 @@ footer{ padding:14px; text-align:center; color:var(--muted) }
   let pageMac=1,pageLoc=1;
 
   async function fetchJSON(u,l){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(`Caricamento ${l||u} fallito (${r.status})`);return r.json();}
-  async function fetchXLSX_largest(u,l){
-    const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(`Caricamento ${l||u} fallito (${r.status})`);
-    const ab=await r.arrayBuffer();const wb=XLSX.read(ab,{type:'array'});
-    let best=null,rows=[],len=0;for(const n of wb.SheetNames){const ws=wb.Sheets[n];const arr=XLSX.utils.sheet_to_json(ws,{defval:null});if(arr.length>len){len=arr.length;rows=arr;best=n;}}
-    return {rows, sheetName:best||wb.SheetNames[0]};
-  }
+  async function fetchXLSX_largest(u,label){if(/\.json(?:$|\?)/i.test(u)){const data=await fetchJSON(u,label);return {rows:Array.isArray(data)?data:(data.rows||[]),sheetName:'JSON'};}const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(`Caricamento ${label||u} fallito (${r.status})`);return {rows:await AWPXlsxReader.readRows(new Uint8Array(await r.arrayBuffer())),sheetName:'Sinottico'};}
 
   async function loadAll(){
     showLoader(true); $('#errorBox').style.display='none';
@@ -514,3 +483,4 @@ footer{ padding:14px; text-align:center; color:var(--muted) }
 </script>
 </body>
 </html>
+
