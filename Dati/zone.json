@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "zones": [
+    {
+      "id": "z1",
+      "name": "ALESSANDRO",
+      "operator": "ALESSANDRO"
+    },
+    {
+      "id": "z2",
+      "name": "MATTIA",
+      "operator": "MATTIA"
+    },
+    {
+      "id": "z3",
+      "name": "STEPHAN",
+      "operator": "STEPHAN"
+    },
+    {
+      "id": "z4",
+      "name": "MATTEO",
+      "operator": "MATTEO"
+    },
+    {
+      "id": "z5",
+      "name": "SANREMO",
+      "operator": "SANREMO"
+    },
+    {
+      "id": "z6",
+      "name": "MAGAZZINO",
+      "operator": "MAGAZZINO"
+    }
+  ],
+  "rules": {
+    "hopper": 400,
+    "stopHours": 20,
+    "staleHours": 48,
+    "historyFiles": 18,
+    "maxGapHours": 72
+  }
+}
